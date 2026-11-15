@@ -150,7 +150,8 @@
     "name": "zoid6",
     "host": "localhost",
     "port": 5432,
-    "dsn": "host=localhost port=5432 dbname=zoid6"
+    "dsn": "host=localhost port=5432 dbname=zoid6",
+    "user": "zoid6"
   },
   "websocket": {
     "ping_interval": 60,
