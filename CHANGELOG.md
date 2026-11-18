@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### feat(build): the version lines move to 0.5.1 (bed, bbsengine6, casino, zoid6) and 0.1.1 (letteredolive)
+
+The build table (`scripts/build_zoid6_wheels.sh`) and the deploy resolver (`scripts/resolve_wheels.py`) name each package's
+version line. Both move to the next patch: bed and bbsengine6 to `0.5.1.dev`, casino from `0.4.0.dev` to `0.5.1.dev` (casino
+joins the 0.5 line), zoid6 to `0.5.1.dev`, and letteredolive to `0.1.1.dev`. A test (`test_version_lines_agree`) keeps the
+build table and the resolver on the same line, so a deploy cannot resolve an old wheel.
+
+The shared sign-in that bed, casino and letteredolive now use is described in `bed/specs/auth.md` (section 11.3a). Its
+removal targets are in each project's CHANGELOG.
+
 ### fix(config): the bank module is disabled so bed's BankService is the only bank handler
 
 zoid6's `bank` entry registered `bank_*` a second time with bbsengine6's
