@@ -46,7 +46,9 @@
   "debug": false,
   "auth": {
     "token_persistence": "db",
-    "bed_instance_id": "9cdf4851-99a7-4559-bcaa-7e0eda77075c"
+    "bed_instance_id": "9cdf4851-99a7-4559-bcaa-7e0eda77075c",
+    "authenticate": "bed.tools.authenticate:authenticate",
+    "_comment_authenticate": "The sign-in callable: 'module:attribute', resolved against bbsengine6's contract stub. zoid6 uses bed's for now; it can name its own function later."
   },
   "session": {
     "idle_minutes": 15

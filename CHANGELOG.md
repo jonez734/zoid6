@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### feat(config): zoid6 names its sign-in callable (`auth.authenticate`)
+
+`zoid6.json` sets `auth.authenticate` to `bed.tools.authenticate:authenticate`, the default bed uses. zoid6 can name its own
+function later without a code change. The value must match bbsengine6's sign-in contract; `test_auth_authenticate_config.py`
+checks that it resolves. Three existing tests (`test_bed_startup` import checks and `test_no_etc_install`) fail on the
+committed tree too and are not changed here.
+
 ### feat(build): the version lines move to 0.5.1 (bed, bbsengine6, casino, zoid6) and 0.1.1 (letteredolive)
 
 The build table (`scripts/build_zoid6_wheels.sh`) and the deploy resolver (`scripts/resolve_wheels.py`) name each package's
