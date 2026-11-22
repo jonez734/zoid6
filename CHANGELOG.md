@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### feat(config): zoid6 names its login presentation (`auth.presentation`)
+
+`zoid6.json` sets `auth.presentation` to bed's terminal prompt (the default). `bed.tools.presentation_tk:prompt_credentials`
+is the Tk window; zoid6 can switch to it with this key. Test: `test_auth_presentation_config.py`. The three pre-existing
+failures in `test_bed_startup` and `test_no_etc_install` are unchanged.
+
 ### feat(config): zoid6 names its sign-in callable (`auth.authenticate`)
 
 `zoid6.json` sets `auth.authenticate` to `bed.tools.authenticate:authenticate`, the default bed uses. zoid6 can name its own
