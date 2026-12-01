@@ -19,6 +19,20 @@ def _resolve_config_path() -> str:
     return get_bundled_config_path()
 
 
+def _run_zoid6_install() -> int:
+    """zoid6 --install: superuser-gated, after bed's install, creates zoid6_bank and issues the pool. 0 on success."""
+    import argparse
+
+    from bbsengine6 import database
+    from zoid6 import install_bank
+
+    args = argparse.Namespace(debug=False, databasename=os.environ.get("ZOID6_DATABASE", "zoid6"))
+    pool = database.getpool(args, dbname=args.databasename)
+    with database.connect(args, pool=pool) as conn:
+        result = install_bank.run_install(args, conn=conn, pool=pool)
+    return 0 if result.get("success") else 1
+
+
 def main() -> None:
     # Answer --version here, before bed's parser sees argv, so the output is
     # zoid6's version rather than bed's.
@@ -27,6 +41,10 @@ def main() -> None:
 
         print(f"zoid6 {zoid6_version}")
         return
+
+    # zoid6 --install is zoid6's own install (the per-app bank pool). It is not bed's, so it is answered here.
+    if "--install" in sys.argv[1:]:
+        sys.exit(_run_zoid6_install())
 
     config_path = _resolve_config_path()
     sys.argv = [
