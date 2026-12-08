@@ -91,7 +91,7 @@ def test_the_install_creates_zoid6_bank_before_it_issues_the_pool():
     bank.get_balance.return_value = 0
     bank.issue.return_value = {"success": True}
     order = []
-    bank.get_or_create.side_effect = lambda *a, **k: order.append("create") or {"moniker": "zoid6_bank"}
+    bank.account.get_or_create.side_effect = lambda *a, **k: order.append("create") or {"moniker": "zoid6_bank"}
     bank.issue.side_effect = lambda *a, **k: order.append("issue") or {"success": True}
     with patch.object(install, "checksuperuser") as su, \
          patch.object(install, "bed_installed", return_value=True), \
@@ -99,5 +99,13 @@ def test_the_install_creates_zoid6_bank_before_it_issues_the_pool():
          patch.object(install, "bank_service", return_value=bank):
         su.main.return_value = True
         install.run_install(_args(), conn=MagicMock())
-    bank.get_or_create.assert_called_once_with("zoid6_bank", 0)
+    bank.account.get_or_create.assert_called_once_with("zoid6_bank", 0)
     assert order == ["create", "issue"]
+
+
+def test_the_bank_service_exposes_get_or_create_through_its_account():
+    """Guards the call path: get_or_create is on BankService.account, not on BankService. A blanket MagicMock hid this."""
+    import bbsengine6.bank.bank as bank_mod
+
+    assert not hasattr(bank_mod.BankService, "get_or_create")
+    assert hasattr(bank_mod.Account, "get_or_create")
