@@ -174,5 +174,13 @@
       "empyre": 100000,
       "casino": 100000
     }
+  },
+  "ironworks": {
+    "cannon_price": 50,
+    "cannonball_price": 2,
+    "buy_cannon_price": 25,
+    "buy_cannonball_price": 1,
+    "start_cannons": 0,
+    "start_cannonballs": 0
   }
 }
