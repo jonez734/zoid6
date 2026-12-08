@@ -181,6 +181,12 @@
     "buy_cannon_price": 25,
     "buy_cannonball_price": 1,
     "start_cannons": 0,
-    "start_cannonballs": 0
+    "start_cannonballs": 0,
+    "counterparty": "ironworks_bank",
+    "fee_percent": 0
+  },
+  "trade": {
+    "counterparty": "barbarians_bank",
+    "fee_percent": 0
   }
 }
