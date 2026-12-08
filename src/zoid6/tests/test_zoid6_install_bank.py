@@ -83,3 +83,21 @@ def test_the_allocation_is_read_from_zoid6_json():
     assert alloc["pool"] == 10_000_000
     assert alloc["apps"]["empyre"] == 100_000
     assert alloc["apps"]["casino"] == 100_000
+
+
+def test_the_install_creates_zoid6_bank_before_it_issues_the_pool():
+    """issue() only credits existing accounts, so the install must create zoid6_bank first (get_or_create, zero balance)."""
+    bank = MagicMock()
+    bank.get_balance.return_value = 0
+    bank.issue.return_value = {"success": True}
+    order = []
+    bank.get_or_create.side_effect = lambda *a, **k: order.append("create") or {"moniker": "zoid6_bank"}
+    bank.issue.side_effect = lambda *a, **k: order.append("issue") or {"success": True}
+    with patch.object(install, "checksuperuser") as su, \
+         patch.object(install, "bed_installed", return_value=True), \
+         patch.object(install, "pool_allocation", return_value={"pool": 10_000_000, "apps": {"empyre": 100_000, "casino": 100_000}}), \
+         patch.object(install, "bank_service", return_value=bank):
+        su.main.return_value = True
+        install.run_install(_args(), conn=MagicMock())
+    bank.get_or_create.assert_called_once_with("zoid6_bank", 0)
+    assert order == ["create", "issue"]
