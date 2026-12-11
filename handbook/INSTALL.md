@@ -366,12 +366,27 @@ the managed lines (the ones shown above) and reload.
 
 ## 4b. Install order and the package list *(built: `src/zoid6/data/packages.json`, `src/zoid6/packages.py`)*
 
-Installs run in this order, and each step depends on the one before it:
+Installs run in this order, and each step depends on the one before it. This is the order of a
+from-scratch bring-up on a database that has only `engine` (the members) and `bed`'s role setup:
 
-1. `bbsengine6 --startup`: the engine schema and bbsengine6's own objects.
-2. `bed --install`: bed's objects, created as the connecting superuser.
-3. `casino --install`: casino's objects, created as the connecting superuser.
-4. `zoid6 --install`: checks every enabled package above, then sets owners and grants.
+1. `bed --install --databasename=<db> --databaseuser=<superuser>`: bbsengine6's bootstrap. It creates the
+   `bank` and `shop` schemas (through `checkbank`, including the ledger's shop column) and bed's own role
+   setup. It must run as a superuser. `bed.json` ships with the user `bed`, which is not one, so the install
+   also needs an explicit `--databaseuser` (or a login user that is a superuser: with none given, the install
+   uses the OS login user).
+2. `zoid6 --install --databasename=<db>`: issues the install pool to `zoid6_bank` (10,000,000 credits).
+   It needs the `bank` schema from step 1.
+3. `empyre --install --databasename=<db>`: empyre's objects, then the seeds (the Iron Works, the market, the
+   sawmill and the shop floats). It needs the pool from step 2 and refuses, naming `zoid6 --install`, when it
+   is missing.
+4. `casino --install --databasename=<db>`: casino's objects, then `casino_bank` (created as `tokens`, funded
+   from the pool).
+A from-scratch bring-up reaches a runnable state after steps 1 to 4. `bbsengine6 --startup` is the
+service-side startup check (it is not an install step).
+
+The package-and-owner check described under "Install order" below is a separate path: it checks every enabled
+package reports `installed` and then sets owners and grants. The `zoid6 --install` used in step 2 issues the
+pool (`install_bank.run_install`); it does not run that check.
 
 Step 4 refuses to run unless every enabled package reports `installed`. A `partial` or
 `not installed` package is named, with its missing objects and the command to run for it
