@@ -185,8 +185,8 @@
     "counterparty": "ironworks_bank",
     "fee_percent": 0,
     "items": {
-      "cannons": {"price": 50, "buyprice": 25, "hotkey": "1", "stock": 3},
-      "cannonballs": {"price": 2, "buyprice": 1, "hotkey": "0", "stock": 19}
+      "cannons": {"price": 50, "buyprice": 25, "stock": 3},
+      "cannonballs": {"price": 2, "buyprice": 1, "stock": 19}
     }
   },
   "trade": {
