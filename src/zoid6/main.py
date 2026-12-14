@@ -19,6 +19,16 @@ def _resolve_config_path() -> str:
     return get_bundled_config_path()
 
 
+def _install_databasename(argv) -> str:
+    """The database zoid6 --install works on: --databasename from the command line, then ZOID6_DATABASE, then zoid6."""
+    for i, token in enumerate(argv):
+        if token == "--databasename" and i + 1 < len(argv):
+            return argv[i + 1]
+        if token.startswith("--databasename="):
+            return token.split("=", 1)[1]
+    return os.environ.get("ZOID6_DATABASE", "zoid6")
+
+
 def _run_zoid6_install() -> int:
     """zoid6 --install: superuser-gated, after bed's install, creates zoid6_bank and issues the pool. 0 on success."""
     import argparse
@@ -26,7 +36,7 @@ def _run_zoid6_install() -> int:
     from bbsengine6 import database
     from zoid6 import install_bank
 
-    args = argparse.Namespace(debug=False, databasename=os.environ.get("ZOID6_DATABASE", "zoid6"))
+    args = argparse.Namespace(debug=False, databasename=_install_databasename(sys.argv[1:]))
     pool = database.getpool(args, dbname=args.databasename)
     with database.connect(args, pool=pool) as conn:
         result = install_bank.run_install(args, conn=conn, pool=pool)
