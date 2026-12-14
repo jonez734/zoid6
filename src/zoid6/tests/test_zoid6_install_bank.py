@@ -48,6 +48,7 @@ def test_a_superuser_with_bed_installed_issues_the_pool_once():
     bank.issue.return_value = {"success": True}
     with patch.object(install, "checksuperuser") as su, \
          patch.object(install, "bed_installed", return_value=True), \
+         patch.object(install, "pool_already_issued", return_value=False), \
          patch.object(install, "pool_allocation", return_value={"pool": 10_000_000, "apps": {"empyre": 100_000, "casino": 100_000}}), \
          patch.object(install, "bank_service", return_value=bank):
         su.main.return_value = True
@@ -66,6 +67,7 @@ def test_the_pool_issue_is_refused_when_the_bank_refuses():
     bank.issue.return_value = {"success": False, "message": "no sysop"}
     with patch.object(install, "checksuperuser") as su, \
          patch.object(install, "bed_installed", return_value=True), \
+         patch.object(install, "pool_already_issued", return_value=False), \
          patch.object(install, "pool_allocation", return_value={"pool": 10_000_000, "apps": {}}), \
          patch.object(install, "bank_service", return_value=bank):
         su.main.return_value = True
@@ -95,6 +97,7 @@ def test_the_install_creates_zoid6_bank_before_it_issues_the_pool():
     bank.issue.side_effect = lambda *a, **k: order.append("issue") or {"success": True}
     with patch.object(install, "checksuperuser") as su, \
          patch.object(install, "bed_installed", return_value=True), \
+         patch.object(install, "pool_already_issued", return_value=False), \
          patch.object(install, "pool_allocation", return_value={"pool": 10_000_000, "apps": {"empyre": 100_000, "casino": 100_000}}), \
          patch.object(install, "bank_service", return_value=bank):
         su.main.return_value = True

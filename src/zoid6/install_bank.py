@@ -43,6 +43,17 @@ def share_for_zoid6(alloc: dict) -> int:
     return int(alloc["pool"]) - sum(int(v) for v in alloc["apps"].values())
 
 
+
+def pool_already_issued(*, conn) -> bool:
+    """True when the install has issued the pool before: its initial-pool issue row exists on zoid6_bank."""
+    with conn.cursor() as cur:
+        cur.execute(
+            "select exists (select 1 from bank.__transaction t join bank.__account a on a.id = t.accountid "
+            "where a.moniker = 'zoid6_bank' and t.transactiontype = 'issue' and t.description = %s)",
+            (POOL_REASON,),
+        )
+        return bool(cur.fetchone()[0])
+
 def run_install(args: Any, **kwargs: Any) -> dict:
     conn = kwargs.get("conn")
     pool = kwargs.get("pool")
@@ -57,17 +68,15 @@ def run_install(args: Any, **kwargs: Any) -> dict:
 
     alloc = pool_allocation()
     svc = bank_service(args)
-    # The target is the pool allocation: issue the shortfall, and nothing once the pool holds the allocation.
-    target = int(alloc["pool"])
-    held = svc.get_balance("zoid6_bank")
-    shortfall = target - held
-    if shortfall <= 0:
-        io.echo("zoid6 --install: zoid6_bank already funded; nothing issued", level="ok")
-        return {"success": True, "skipped": True, "message": "already funded"}
+    # Issued once. The marker is the install's issue row, not the balance: the apps and the sawmill draw the pool down, so a low
+    # balance is not a shortfall, and re-issuing would create money on every run.
+    if pool_already_issued(conn=conn):
+        io.echo("zoid6 --install: the pool was already issued; nothing issued", level="ok")
+        return {"success": True, "skipped": True, "message": "already issued"}
 
     # issue() credits existing accounts only, so zoid6_bank is created here (zero balance) before the pool is issued.
     svc.account.get_or_create("zoid6_bank", 0)
-    result = svc.issue("zoid6", shortfall, POOL_REASON, sysop=True)
+    result = svc.issue("zoid6", int(alloc["pool"]), POOL_REASON, sysop=True)
     if not result.get("success"):
         io.echo(f"zoid6 --install failed: {result.get('message')}", level="error")
         return {"success": False, "message": result.get("message", "issue failed")}
