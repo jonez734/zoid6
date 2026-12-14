@@ -58,3 +58,13 @@ def test_an_issued_pool_drawn_to_zero_is_not_reissued():
     result, svc = _run(issued_before=True, held=0)
     assert result["skipped"] is True
     svc.issue.assert_not_called()
+
+
+@pytest.mark.unit
+def test_the_pool_marker_reads_the_named_column_from_a_dict_row():
+    """database.cursor returns dict rows by default; the marker must read 'exists', not row[0]."""
+    conn = MagicMock()
+    cur = MagicMock()
+    cur.fetchone.return_value = {"exists": True}
+    conn.cursor.return_value.__enter__.return_value = cur
+    assert install_bank.pool_already_issued(conn=conn) is True

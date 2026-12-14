@@ -46,13 +46,15 @@ def share_for_zoid6(alloc: dict) -> int:
 
 def pool_already_issued(*, conn) -> bool:
     """True when the install has issued the pool before: its initial-pool issue row exists on zoid6_bank."""
-    with conn.cursor() as cur:
+    from bbsengine6 import database
+
+    with database.cursor(conn) as cur:
         cur.execute(
             "select exists (select 1 from bank.__transaction t join bank.__account a on a.id = t.accountid "
             "where a.moniker = 'zoid6_bank' and t.transactiontype = 'issue' and t.description = %s)",
             (POOL_REASON,),
         )
-        return bool(cur.fetchone()[0])
+        return bool(cur.fetchone()["exists"])
 
 def run_install(args: Any, **kwargs: Any) -> dict:
     conn = kwargs.get("conn")
