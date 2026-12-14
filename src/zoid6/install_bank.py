@@ -57,13 +57,17 @@ def run_install(args: Any, **kwargs: Any) -> dict:
 
     alloc = pool_allocation()
     svc = bank_service(args)
-    if svc.get_balance("zoid6_bank") > 0:
+    # The target is the pool allocation: issue the shortfall, and nothing once the pool holds the allocation.
+    target = int(alloc["pool"])
+    held = svc.get_balance("zoid6_bank")
+    shortfall = target - held
+    if shortfall <= 0:
         io.echo("zoid6 --install: zoid6_bank already funded; nothing issued", level="ok")
         return {"success": True, "skipped": True, "message": "already funded"}
 
     # issue() credits existing accounts only, so zoid6_bank is created here (zero balance) before the pool is issued.
     svc.account.get_or_create("zoid6_bank", 0)
-    result = svc.issue("zoid6", int(alloc["pool"]), POOL_REASON, sysop=True)
+    result = svc.issue("zoid6", shortfall, POOL_REASON, sysop=True)
     if not result.get("success"):
         io.echo(f"zoid6 --install failed: {result.get('message')}", level="error")
         return {"success": False, "message": result.get("message", "issue failed")}
