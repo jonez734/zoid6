@@ -168,6 +168,10 @@
     "backups": 5,
     "_comment": "File for the startup lines (startup completed / startup_failed). Empty path turns it off. Rotated by size; backups kept. zoid6.json carries the same keys."
   },
+  "bank": {
+    "starting_balance": 1000,
+    "_comment": "Starting credits for a new member's bank. Bed applies bank.starting_balance to bbsengine6.bank; the migration and member-add flow read the configured value."
+  },
   "bank_accounts": {
     "install_pool": 10000000,
     "apps": {
