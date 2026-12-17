@@ -1,4 +1,4 @@
-"""zoid6 --install issues the pool once. The install's own issue row is the marker, not the balance.
+"""zoid6d --install issues the pool once. The install's own issue row is the marker, not the balance.
 
 The pool is drawn down by the apps and the sawmill, so a low balance is not a shortfall. Issuing a shortfall re-creates money:
 the pool is issued again on every run. A rerun after the pool was issued issues nothing.

@@ -21,11 +21,10 @@ WorkingDirectory=/home/zoid6
 # Run zoid6's own entry point (zoid6d -> zoid6.main:main). It resolves the zoid6 config (the packaged
 # zoid6.json, which carries the services block the router needs) and the zoid6 router, then starts bed.
 # Running bed directly skipped that resolution and started the generic daemon.
-# The daemon connects to PostgreSQL as bed_zoid6, which identd maps from this OS user; the database flags
-# are passed through to bed. No password and no environment file.
-ExecStart=@VENV_DIR@/bin/zoid6d \
-  --databasename zoid6 \
-  --databaseuser bed_zoid6
+# The daemon's database defaults come from database.* in the bundled zoid6.json (name, host, port, user).
+# Explicit --database* options can still be appended to ExecStart to override those defaults. No password or
+# environment file is used; identd maps this OS user to bed_zoid6.
+ExecStart=@VENV_DIR@/bin/zoid6d
 
 ExecReload=/bin/kill -HUP $MAINPID
 

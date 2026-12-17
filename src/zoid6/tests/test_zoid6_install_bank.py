@@ -1,4 +1,4 @@
-"""zoid6 --install: create zoid6_bank and issue the install pool, once.
+"""zoid6d --install: create zoid6_bank and issue the install pool, once.
 
 It refuses a non-superuser, and it refuses when bed's engine schema is missing (bed --install must run first). When both
 pass it issues the pool through BankService.issue, then reports zoid6's share. A rerun issues nothing more.
@@ -7,8 +7,6 @@ pass it issues the pool through BankService.issue, then reports zoid6's share. A
 import importlib
 import sys
 from unittest.mock import MagicMock, patch
-
-import pytest
 
 sys.path.insert(0, "/home/opencode/data/work/zoid6/src")
 

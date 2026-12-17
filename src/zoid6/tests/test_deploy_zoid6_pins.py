@@ -145,3 +145,14 @@ def test_zoid6_unit_runs_zoid6d_not_bed():
     exec_line = next(ln for ln in unit.splitlines() if ln.startswith("ExecStart="))
     assert "/bin/zoid6d" in exec_line
     assert "/bin/bed" not in exec_line
+    assert "--databasename" not in unit
+    assert "--databaseuser" not in unit
+
+
+def test_pyproject_registers_admin_and_daemon_console_scripts():
+    project = pathlib.Path(__file__).resolve().parents[2] / "pyproject.toml"
+    text = project.read_text(encoding="utf-8")
+
+    assert '[project.scripts]\nzoid6 = "zoid6.sysop:main"\nzoid6d = "zoid6.main:main"' in text
+    assert '"bin/zoid6"' not in text
+    assert '"bin/zoid6d"' not in text

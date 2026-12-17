@@ -370,7 +370,7 @@ from `zoid6.main` before `bed.main`, not by adding a new
 
 | Path                                            | Role                                      |
 |-------------------------------------------------|-------------------------------------------|
-| `src/zoid6/main.py`                             | Console-script entry                      |
+| `src/zoid6/main.py`                             | `zoid6d` daemon console-script entry      |
 | `src/zoid6/api/handler.py`                      | MessageRouter                             |
 | `src/zoid6/api/monikerrouter.py`                | Worked example                            |
 | `src/zoid6/lib.py`                              | `PACKAGENAME = "zoid6"`                   |

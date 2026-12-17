@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 
@@ -20,17 +21,26 @@ def _resolve_config_path() -> str:
 
 
 def _install_databasename(argv) -> str:
-    """The database zoid6 --install works on: --databasename from the command line, then ZOID6_DATABASE, then zoid6."""
+    """Resolve the install database: CLI, ZOID6_DATABASE, config, then zoid6."""
     for i, token in enumerate(argv):
-        if token == "--databasename" and i + 1 < len(argv):
+        if token in ("--databasename", "--database") and i + 1 < len(argv):
             return argv[i + 1]
-        if token.startswith("--databasename="):
+        if token.startswith(("--databasename=", "--database=")):
             return token.split("=", 1)[1]
-    return os.environ.get("ZOID6_DATABASE", "zoid6")
+    env_database = os.environ.get("ZOID6_DATABASE")
+    if env_database:
+        return env_database
+    with open(_resolve_config_path(), encoding="utf-8") as f:
+        config = json.load(f)
+    database_config = config.get("database", {}) if isinstance(config, dict) else {}
+    configured_database = database_config.get("name") if isinstance(database_config, dict) else None
+    if isinstance(configured_database, str) and configured_database.strip():
+        return configured_database.strip()
+    return "zoid6"
 
 
 def _run_zoid6_install() -> int:
-    """zoid6 --install: superuser-gated, after bed's install, creates zoid6_bank and issues the pool. 0 on success."""
+    """zoid6d --install: issue zoid6's database pool after bed's install."""
     import argparse
 
     from bbsengine6 import database
@@ -52,7 +62,7 @@ def main() -> None:
         print(f"zoid6 {zoid6_version}")
         return
 
-    # zoid6 --install is zoid6's own install (the per-app bank pool). It is not bed's, so it is answered here.
+    # zoid6d --install is zoid6's database pool install; zoid6 is the sysop wheel/ACL command.
     if "--install" in sys.argv[1:]:
         sys.exit(_run_zoid6_install())
 

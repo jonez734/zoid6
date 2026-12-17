@@ -1,4 +1,4 @@
-"""zoid6 --install: create zoid6_bank and issue the install pool, once.
+"""zoid6d --install: create zoid6_bank and issue the install pool, once.
 
 Order of checks, each refusal before any write:
   1. the connecting role is a superuser (bbsengine6 checksuperuser);
@@ -12,7 +12,6 @@ holds a balance.
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from bbsengine6 import bank, io
@@ -61,11 +60,11 @@ def run_install(args: Any, **kwargs: Any) -> dict:
     pool = kwargs.get("pool")
 
     if checksuperuser.main(args, conn=conn, pool=pool) is not True:
-        io.echo("zoid6 --install: connecting role is not a superuser", level="error")
+        io.echo("zoid6d --install: connecting role is not a superuser", level="error")
         return {"success": False, "message": "not a superuser"}
 
     if not bed_installed(args, conn=conn, pool=pool):
-        io.echo("zoid6 --install: bed is not installed; run 'bed --install' first", level="error")
+        io.echo("zoid6d --install: bed is not installed; run 'bed --install' first", level="error")
         return {"success": False, "message": "bed --install has not run"}
 
     alloc = pool_allocation()
@@ -73,15 +72,15 @@ def run_install(args: Any, **kwargs: Any) -> dict:
     # Issued once. The marker is the install's issue row, not the balance: the apps and the sawmill draw the pool down, so a low
     # balance is not a shortfall, and re-issuing would create money on every run.
     if pool_already_issued(conn=conn):
-        io.echo("zoid6 --install: the pool was already issued; nothing issued", level="ok")
+        io.echo("zoid6d --install: the pool was already issued; nothing issued", level="ok")
         return {"success": True, "skipped": True, "message": "already issued"}
 
     # issue() credits existing accounts only, so zoid6_bank is created here (zero balance) before the pool is issued.
     svc.account.get_or_create("zoid6_bank", 0)
     result = svc.issue("zoid6", int(alloc["pool"]), POOL_REASON, sysop=True)
     if not result.get("success"):
-        io.echo(f"zoid6 --install failed: {result.get('message')}", level="error")
+        io.echo(f"zoid6d --install failed: {result.get('message')}", level="error")
         return {"success": False, "message": result.get("message", "issue failed")}
 
-    io.echo(f"zoid6 --install complete: pool {alloc['pool']} issued to zoid6_bank", level="ok")
+    io.echo(f"zoid6d --install complete: pool {alloc['pool']} issued to zoid6_bank", level="ok")
     return {"success": True, "message": "pool issued", "zoid6_share": share_for_zoid6(alloc)}

@@ -12,14 +12,16 @@ dependencies = [
     "bed>=0.5.0.dev20261106",
 ]
 
+[project.scripts]
+zoid6 = "zoid6.sysop:main"
+zoid6d = "zoid6.main:main"
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["zoid6*"]
 
 [tool.setuptools]
 script-files = [
-    "bin/zoid6",
-    "bin/zoid6d",
     "bin/zoid6-ping",
 ] 
 

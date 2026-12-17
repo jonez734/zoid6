@@ -36,5 +36,4 @@ ok   zoid6:rwX  /home/zoid6/dist-wheels
 ok   zoid6:rwX  /home/zoid6/dist-wheels (default)
 zoid6 --install: complete.
 
-[x] write code so that `zoid6 --install` populates the zoid6_bank bank account. Built: install_bank.run_install issues the pool into zoid6_bank once (bd96364); tests in src/zoid6/tests/test_zoid6_install_tops_up_pool.py and test_zoid6_install_bank.py. Live check: scripts/check-zoid6-pool-ledger.sql in empyre.
-
+[x] The database pool install is `zoid6d --install`, distinct from the `zoid6 --install` sysop command shown in the transcript above. `install_bank.run_install` issues the pool into `zoid6_bank` once (bd96364); tests in `src/zoid6/tests/test_zoid6_install_tops_up_pool.py` and `test_zoid6_install_bank.py`. Live check: `scripts/check-zoid6-pool-ledger.sql` in Empyre.

@@ -374,10 +374,10 @@ from-scratch bring-up on a database that has only `engine` (the members) and `be
    setup. It must run as a superuser. `bed.json` ships with the user `bed`, which is not one, so the install
    also needs an explicit `--databaseuser` (or a login user that is a superuser: with none given, the install
    uses the OS login user).
-2. `zoid6 --install --databasename=<db>`: issues the install pool to `zoid6_bank` (10,000,000 credits).
+2. `zoid6d --install [--databasename=<db>]`: issues the install pool to `zoid6_bank` (10,000,000 credits).
    It needs the `bank` schema from step 1.
 3. `empyre --install --databasename=<db>`: empyre's objects, then the seeds (the Iron Works, the market, the
-   sawmill and the shop floats). It needs the pool from step 2 and refuses, naming `zoid6 --install`, when it
+   sawmill and the shop floats). It needs the pool from step 2 and refuses, naming `zoid6d --install`, when it
    is missing.
 4. `casino --install --databasename=<db>`: casino's objects, then `casino_bank` (created as `tokens`, funded
    from the pool).
@@ -385,7 +385,7 @@ A from-scratch bring-up reaches a runnable state after steps 1 to 4. `bbsengine6
 service-side startup check (it is not an install step).
 
 The package-and-owner check described under "Install order" below is a separate path: it checks every enabled
-package reports `installed` and then sets owners and grants. The `zoid6 --install` used in step 2 issues the
+package reports `installed` and then sets owners and grants. The `zoid6d --install` used in step 2 issues the
 pool (`install_bank.run_install`); it does not run that check.
 
 Step 4 refuses to run unless every enabled package reports `installed`. A `partial` or
@@ -424,6 +424,7 @@ The keys operators most often change:
 | `bbsengine6.seam.capacity` | `1000` | Events kept per domain before a slow front end lags. |
 | `bbsengine6.seam.idle_seconds` | `300` | A front end's subscription expires after this long unread. |
 | `bbsengine6.seam.logger_name` | `bbsengine6.seam` | Where seam lag and expiry warnings are logged. |
+| `database.name`, `host`, `port`, `user` | `zoid6`, `localhost`, `5432`, `bed_zoid6` | PostgreSQL connection defaults for `zoid6d`; explicit `--database*` options override them. |
 
 The `bbsengine6.seam` settings control the front-end seam (see bbsengine6's
 `handbook/specs/front-end-seam.md`, section 7a). They take effect when the daemon starts; a bad value
@@ -446,14 +447,18 @@ to trust, since it is the one tested with the code.
 ## 6. The systemd unit *(built; the source is `zoid6/src/zoid6/daemon/zoid6.service`)*
 
 The unit runs as `zoid6` from `/home/zoid6`, uses the venv at `/home/zoid6/venv`, requires `oidentd`,
-and reads no `/etc` file. Its `ExecStart` passes three arguments that matter:
+and reads no `/etc` file. Its `ExecStart` invokes `zoid6d`, which loads `zoid6.json` and uses its database settings by default:
 
-- `--databasename zoid6` and `--databaseuser bed_zoid6`: the login (section 4).
 - `--config <venv>/lib64/python3.12/site-packages/zoid6/data/zoid6.json`: the packaged zoid6
   configuration. zoid6's router requires the `services` block that only this file carries. Without
   `--config`, bed loads its own `bed.json`, and the daemon refuses to start with
   "Member service not registered".
 - `--router zoid6.api.handler.MessageRouter`.
+
+The default database name, host, port, and login role are `database.name`, `database.host`,
+`database.port`, and `database.user` in that config. To override one for a one-off service run, append the
+corresponding `--databasename`, `--databasehost`, `--databaseport`, or `--databaseuser` option; explicit CLI
+values take precedence over config.
 
 **Where the unit is installed.** The installed unit is the vendor copy at
 `/usr/lib/systemd/system/zoid6.service`, written by `install-systemd`. zoid6 does not copy the unit

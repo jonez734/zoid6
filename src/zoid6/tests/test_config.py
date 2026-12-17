@@ -152,13 +152,16 @@ class TestConfigSchemaConsistency:
         assert isinstance(data["bind"]["port"], int)
 
     def test_database_section_present(self):
-        """database section is present (db connection config)."""
+        """zoid6.json carries the connection defaults consumed by zoid6d and bed."""
         with open(_config_path()) as f:
             data = json.load(f)
-        if "database" in data:
-            db = data["database"]
-            for field in ("name", "host", "port"):
-                assert field in db
+        assert "database" in data
+        db = data["database"]
+        for field in ("name", "host", "port", "user", "dsn"):
+            assert field in db
+        assert db["name"] == "zoid6"
+        assert db["host"] == "localhost"
+        assert db["port"] == 5432
 
 
 
