@@ -21,10 +21,10 @@ trap 'rm -rf "$WORK"' EXIT
 # name | source dir in the repo | version prefix | version file (relative to the source dir)
 # The prefixes are each package's version line; bump them here when a package starts a new line.
 BUILDS="
-bed|bed|0.5.1.dev|src/bed/_version.py
+bed|bed|0.6.0.dev|src/bed/_version.py
 bbsengine6|bbsengine6/py|0.5.1.dev|src/bbsengine6/_version.py
 casino|casino|0.5.1.dev|src/casino/_version.py
-zoid6|zoid6/src|0.5.1.dev|zoid6/_version.py
+zoid6|zoid6/src|0.6.0.dev|zoid6/_version.py
 letteredolive|letteredolive/src|0.1.1.dev|shell/_version.py
 playingcarddata|playingcarddata|0.1.0|-
 "
@@ -34,6 +34,18 @@ mkdir -p "$STAGE"
 
 echo "$BUILDS" | while IFS='|' read -r name src prefix vfile; do
     [ -n "$name" ] || continue
+    if [ "$vfile" = "-" ]; then
+        # Fixed-version packages (currently playingcarddata) are deferred:
+        # retain their existing staged wheel instead of rebuilding it or
+        # asking next_version.sh to allocate an already-used version.
+        fixed_wheel="$STAGE/$name-$prefix-py3-none-any.whl"
+        if [ -f "$fixed_wheel" ]; then
+            echo "reusing deferred fixed-version wheel $(basename "$fixed_wheel")"
+            continue
+        fi
+        echo "build: fixed-version wheel $fixed_wheel is missing; deferred package cannot be rebuilt" >&2
+        exit 1
+    fi
     repo="$(echo "$src" | cut -d/ -f1)"
     sub="${src#"$repo"}"; sub="${sub#/}"
     out="$WORK/$name"

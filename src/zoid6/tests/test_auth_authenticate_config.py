@@ -18,7 +18,7 @@ def _spec():
 
 
 def test_zoid6_config_names_an_authenticate_callable():
-    assert _spec() == "bed.tools.authenticate:authenticate"
+    assert _spec() == "bed.util:authenticate"
 
 
 def test_the_configured_callable_matches_the_contract():

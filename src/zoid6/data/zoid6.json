@@ -47,10 +47,10 @@
   "auth": {
     "token_persistence": "db",
     "bed_instance_id": "9cdf4851-99a7-4559-bcaa-7e0eda77075c",
-    "authenticate": "bed.tools.authenticate:authenticate",
+    "authenticate": "bed.util:authenticate",
     "presentation": "bed.tools.presentation:prompt_credentials",
     "_comment_presentation": "The login presentation: 'module:attribute' resolved against bbsengine6's _stub_prompt_credentials. zoid6 uses bed's terminal prompt for now; bed.tools.presentation_tk:prompt_credentials is the Tk window.",
-    "_comment_authenticate": "The sign-in callable: 'module:attribute', resolved against bbsengine6's contract stub. zoid6 uses bed's for now; it can name its own function later."
+    "_comment_authenticate": "The sign-in callable: 'module:attribute', resolved against bbsengine6's contract stub. zoid6 uses Bed's shared stored-token/prompt helper."
   },
   "session": {
     "idle_minutes": 15

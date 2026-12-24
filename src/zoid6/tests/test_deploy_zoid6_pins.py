@@ -28,11 +28,12 @@ def _load_resolver():
 @pytest.fixture
 def wheels(tmp_path):
     names = [
-        # bed: an old line, then two builds on the current 0.5.1.dev line
+        # bed: old lines, then two builds on the current 0.6.0.dev line
         "bed-0.0.3.dev20261028130812-py3-none-any.whl",
         "bed-0.4.0.dev20261028100000-py3-none-any.whl",
         "bed-0.5.1.dev20261028100000-py3-none-any.whl",
-        "bed-0.5.1.dev20261028174838-py3-none-any.whl",
+        "bed-0.6.0.dev20261028100000-py3-none-any.whl",
+        "bed-0.6.0.dev20261028174838-py3-none-any.whl",
         # bbsengine6: one build on the current line, and an older 0.4 build the resolver must skip
         "bbsengine6-0.4.0.dev20261028174838-py3-none-any.whl",
         "bbsengine6-0.5.1.dev20261028174838-py3-none-any.whl",
@@ -51,7 +52,7 @@ def wheels(tmp_path):
 @pytest.mark.unit
 def test_newest_build_on_the_version_line_wins(wheels):
     r = _load_resolver()
-    assert r.resolve(str(wheels), "bed").endswith("bed-0.5.1.dev20261028174838-py3-none-any.whl")
+    assert r.resolve(str(wheels), "bed").endswith("bed-0.6.0.dev20261028174838-py3-none-any.whl")
 
 
 @pytest.mark.unit

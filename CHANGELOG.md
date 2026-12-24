@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### fix(build): stage Bed and ZoID6 wheels on the 0.6.0.dev line
+
+Postoffice requires Bed's shared `bed.util.authenticate` API, introduced on the
+0.6.0.dev line. ZoID6 also configures that API. Keep the staged wheel builder
+and Bed resolver on the 0.6.0.dev line so `zoid6.venv` cannot install an older
+Bed wheel that fails Postoffice's runtime dependency check.
+
 ### feat(config): zoid6 names its login presentation (`auth.presentation`)
 
 `zoid6.json` sets `auth.presentation` to bed's terminal prompt (the default). `bed.tools.presentation_tk:prompt_credentials`

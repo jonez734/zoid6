@@ -99,6 +99,11 @@ $functions$;
 -- bed does not hold this privilege, so it is not copied above; it is granted here, by the owner.
 grant select on engine.__member to bed_zoid6;
 
+-- Column ACLs are not included in the relation-level privilege copy above.
+-- Bed's shared password verifier needs only the moniker predicate and hash
+-- value from the member view; do not make the NOINHERIT daemon a member role.
+grant select (moniker, password) on engine.member to bed_zoid6;
+
 -- jargon's write gate reads a member's flags through engine.getflags, which reads map_member_flag.
 -- bed does not hold this privilege, so it is granted here, by the owner.
 grant select on engine.map_member_flag to bed_zoid6;

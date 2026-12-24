@@ -300,9 +300,11 @@ each one.)*
 
 The daemon's login is `bed_zoid6`, a `LOGIN NOINHERIT` role that holds the grants the daemon needs.
 `zoid6` itself stays a non-login schema owner: do not grant it login. The migration
-`src/zoid6/sql/zoid6_role_migration.sql` creates `bed_zoid6`, copies every privilege `bed` holds on
-the `engine` and `casino` schemas (read from the catalog ACLs), and records the role in `engine.pgrole`.
-`bed` is left in place for rollback.
+`src/zoid6/sql/zoid6_role_migration.sql` creates `bed_zoid6` and copies Bed's relation-level
+privileges on the `engine` and `casino` schemas (read from the catalog ACLs). It explicitly grants
+`SELECT(moniker, password)` on `engine.member` because PostgreSQL column ACLs are not included in
+that relation-level copy; this is the minimum needed by Bed's shared password verifier. It also
+records the role in `engine.pgrole`. `bed` is left in place for rollback.
 
 Run it as the schema owner (or a `zoid6` member), on each database:
 
